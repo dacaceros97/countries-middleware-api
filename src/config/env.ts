@@ -9,7 +9,7 @@ export const envSchema = z.object({
     .trim()
     .url('REST_COUNTRIES_BASE_URL must be a valid URL')
     .transform((url) => url.replace(/\/+$/, '')),
-  CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(86400).default(300),
+  CACHE_TTL_SECONDS: z.coerce.number().int().min(1).max(604800).default(86400),
 });
 
 export type Env = z.infer<typeof envSchema>;
