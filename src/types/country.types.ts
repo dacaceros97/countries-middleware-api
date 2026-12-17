@@ -53,38 +53,63 @@ export interface RawRestCountriesResponse {
   };
 }
 
-export interface CountryDto {
-  readonly code: string | null;
+export interface CountryNeighborDto {
+  readonly code: string;
   readonly name: string;
+}
+
+export interface CountryDto {
+  readonly code: string;
+  readonly name: string;
+  readonly region: string | null;
   readonly capital: string | null;
-  readonly capitals: string[];
-  readonly currencies: string[];
-  readonly languages: string[];
-  readonly borders: string[];
   readonly population: number | null;
   readonly areaKm2: number | null;
-  readonly region: string | null;
+  readonly densityPerKm2: number | null;
+  readonly currencies: string[];
+  readonly languages: string[];
+  readonly neighbors: CountryNeighborDto[];
 }
 
-export interface CountryFilterParams {
-  readonly region?: string;
-  readonly name?: string;
-  readonly language?: string;
-  readonly currency?: string;
+export interface LandRouteReachableDto {
+  readonly from: string;
+  readonly to: string;
+  readonly reachable: true;
+  readonly crossings: number;
+  readonly path: CountryNeighborDto[];
 }
 
-export interface PaginationParams {
-  readonly limit: number;
-  readonly offset: number;
+export interface LandRouteUnreachableDto {
+  readonly from: string;
+  readonly to: string;
+  readonly reachable: false;
+  readonly crossings: null;
+  readonly path: [];
+  readonly message: string;
 }
 
-export interface PaginatedResponse<T> {
-  readonly data: readonly T[];
-  readonly meta: {
-    readonly total: number;
-    readonly limit: number;
-    readonly offset: number;
-  };
+export type LandRouteDto = LandRouteReachableDto | LandRouteUnreachableDto;
+
+export type RankingSortBy = 'density' | 'population' | 'area';
+
+export interface RegionRankingItemDto {
+  readonly rank: number;
+  readonly code: string;
+  readonly name: string;
+  readonly value: number;
+}
+
+export interface RegionRankingDto {
+  readonly region: string;
+  readonly sortBy: RankingSortBy;
+  readonly count: number;
+  readonly items: RegionRankingItemDto[];
+}
+
+export interface HealthStatusDto {
+  readonly status: 'ok' | 'degraded';
+  readonly timestamp: string;
+  readonly upstream: 'ok' | 'unavailable';
 }
 
 export interface ApiErrorResponse {

@@ -3,6 +3,8 @@ import type { ApiErrorResponse } from '../types/country.types.js';
 export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'NOT_FOUND'
+  | 'COUNTRY_NOT_FOUND'
+  | 'REGION_NOT_FOUND'
   | 'RATE_LIMIT_EXCEEDED'
   | 'EXTERNAL_SERVICE_ERROR'
   | 'UPSTREAM_ERROR'
@@ -47,6 +49,18 @@ export class ValidationError extends AppError {
 export class NotFoundError extends AppError {
   constructor(message = 'Resource not found') {
     super(message, 404, 'NOT_FOUND');
+  }
+}
+
+export class CountryNotFoundError extends AppError {
+  constructor(code: string) {
+    super(`Country with code '${code}' not found`, 404, 'COUNTRY_NOT_FOUND');
+  }
+}
+
+export class RegionNotFoundError extends AppError {
+  constructor(region: string) {
+    super(`Region '${region}' not found`, 404, 'REGION_NOT_FOUND');
   }
 }
 
