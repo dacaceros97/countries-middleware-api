@@ -167,6 +167,40 @@ Respuesta `200 OK` (`503 Service Unavailable` si `upstream` es `"unavailable"`):
 }
 ```
 
+## Arquitectura
+
+La API sigue una **Layered Architecture con Anti-Corruption Layer (ACL)**: el cliente HTTP absorbe las particularidades del proveedor externo (paginación, `capitals` anidado, territorios sin `alpha_3` y errores crudos) para que el dominio trabaje siempre con datos limpios y desacoplados.
+
+```mermaid
+flowchart TB
+    Client["Cliente Web / Móvil"]
+
+    subgraph API["countries-middleware-api (Express + TypeScript)"]
+        direction TB
+        Sec["Middlewares de Seguridad<br/>Helmet · CORS · Rate Limit · sin x-powered-by"]
+        Val["Validación de Entrada<br/>Zod (params y query estrictos)"]
+        Routes["Capa HTTP (Routes)<br/>/countries/:code · /routes · /regions/:region/ranking · /health"]
+        Domain["Lógica de Dominio Pura (CountryService)<br/>Normalización · Densidad · BFS · Ranking<br/>(100% testeable sin red)"]
+        Cache["CacheService (Memoria)<br/>TTL 24h + Deduplicación In-Flight"]
+        ACL["Anti-Corruption Layer (RestCountriesClient)<br/>Bearer Auth · Paginación meta.more<br/>Timeout 8s · 1 Retry en 5xx/red · 0 en 4xx"]
+        Err["Global Error Handler<br/>Traduce y sanitiza errores a<br/>{ error: { code, message } }"]
+    end
+
+    Upstream["REST Countries API v5<br/>(Proveedor Externo)"]
+
+    Client --> Sec --> Val --> Routes
+    Routes --> Domain
+    Routes -. "/health (limit=1)" .-> ACL
+    Domain --> Cache
+    Cache -- "Cache Miss (1 sola llamada en vuelo)" --> ACL
+    ACL --> Upstream
+
+    Val -. "400" .-> Err
+    Domain -. "404" .-> Err
+    ACL -. "502 / 503" .-> Err
+    Err --> Client
+```
+
 ### Formato estándar de errores
 
 Todos los errores (400, 404, 429, 502, 503 y 500) responden con el mismo contrato:
