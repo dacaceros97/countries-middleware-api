@@ -167,6 +167,19 @@ Respuesta `200 OK` (`503 Service Unavailable` si `upstream` es `"unavailable"`):
 }
 ```
 
+### Formato estándar de errores
+
+Todos los errores (400, 404, 429, 502, 503 y 500) responden con el mismo contrato:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "code: must be a 3-letter ISO alpha-3 code"
+  }
+}
+```
+
 ## Arquitectura
 
 La API sigue una **Layered Architecture con Anti-Corruption Layer (ACL)**: el cliente HTTP absorbe las particularidades del proveedor externo (paginación, `capitals` anidado, territorios sin `alpha_3` y errores crudos) para que el dominio trabaje siempre con datos limpios y desacoplados.
@@ -199,19 +212,6 @@ flowchart TB
     Domain -. "404" .-> Err
     ACL -. "502 / 503" .-> Err
     Err --> Client
-```
-
-### Formato estándar de errores
-
-Todos los errores (400, 404, 429, 502, 503 y 500) responden con el mismo contrato:
-
-```json
-{
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "code: must be a 3-letter ISO alpha-3 code"
-  }
-}
 ```
 
 ## Decisiones de Diseño y Seguridad
